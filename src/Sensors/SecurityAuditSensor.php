@@ -119,16 +119,16 @@ final class SecurityAuditSensor
         ];
     }
 
-    private function checkDirectoryListing(): bool
+    private function checkDirectoryListing(): bool|string
     {
-        // Simple check: try to see if an empty public directory exists or if we can guess
-        // This is better done from outside, but we can check if .htaccess has 'Options -Indexes'
         $htaccess = public_path('.htaccess');
         if (File::exists($htaccess)) {
             $content = File::get($htaccess);
             return str_contains($content, 'Options +Indexes') || !str_contains($content, 'Options -Indexes');
         }
-        return true; // Defaulting to true if no htaccess (might be Nginx)
+
+        // No .htaccess (Nginx, Caddy/FrankenPHP, IIS): undetectable from PHP, don't guess.
+        return 'unknown';
     }
 
     private function auditDependencies(): array
